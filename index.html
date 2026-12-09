@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6fa">
+  <title>Daylight — Simple Task Manager</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f6fa; --panel: #fff; --text: #202437; --muted: #747b90;
+      --line: #e8eaf1; --accent: #6257e8; --accent-soft: #efedff;
+      --green: #16845b; --red: #d34b5b; --shadow: 0 18px 55px rgba(35,39,70,.08);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #151722; --panel: #202333; --text: #f3f4fa; --muted: #a5abc0;
+      --line: #34394d; --accent: #a69cff; --accent-soft: #302c50;
+      --green: #62d5a5; --red: #ff8793; --shadow: 0 18px 55px rgba(0,0,0,.22);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      transition: background .2s, color .2s; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .wrap { width: min(900px, calc(100% - 32px)); margin: 54px auto; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:28px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo { width:42px; height:42px; display:grid; place-items:center; border-radius:14px;
+      color:white; font-size:21px; background:linear-gradient(135deg,#796df3,#5144cf); box-shadow:0 8px 20px #6257e833; }
+    h1 { font-size:22px; margin:0; letter-spacing:-.6px; }
+    .sub { color:var(--muted); margin:2px 0 0; font-size:13px; }
+    .theme { border:1px solid var(--line); background:var(--panel); color:var(--text); padding:9px 13px; border-radius:12px; }
+    .hero { background:linear-gradient(115deg,#6257e8,#8b79f5); color:white; border-radius:22px; padding:25px 27px; box-shadow:var(--shadow); margin-bottom:20px; }
+    .hero-top { display:flex; justify-content:space-between; gap:20px; align-items:center; }
+    .eyebrow { opacity:.8; text-transform:uppercase; letter-spacing:1.4px; font-size:11px; font-weight:700; }
+    .hero h2 { margin:5px 0 3px; font-size:25px; letter-spacing:-.7px; }
+    .hero p { margin:0; opacity:.82; }
+    .count { font-size:34px; font-weight:750; white-space:nowrap; }
+    .progress { height:7px; background:#ffffff40; border-radius:99px; margin-top:19px; overflow:hidden; }
+    .progress span { display:block; height:100%; width:0; background:white; border-radius:99px; transition:width .2s; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:22px; box-shadow:var(--shadow); }
+    .add-form { display:grid; grid-template-columns:1fr 130px 130px auto; gap:10px; margin-bottom:21px; }
+    input, select { min-width:0; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:11px; padding:12px 13px; outline:none; }
+    input:focus, select:focus { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent); }
+    .primary { border:0; border-radius:11px; padding:11px 18px; background:var(--accent); color:white; font-weight:650; }
+    .primary:hover { filter:brightness(1.08); }
+    .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid var(--line); padding-bottom:14px; }
+    .filters { display:flex; flex-wrap:wrap; gap:6px; }
+    .filter { border:0; color:var(--muted); background:transparent; padding:7px 11px; border-radius:9px; }
+    .filter.active { color:var(--accent); background:var(--accent-soft); font-weight:650; }
+    .small-select { padding:8px 10px; font-size:13px; }
+    .tasks { list-style:none; padding:0; margin:8px 0 0; }
+    .task { display:flex; align-items:center; gap:12px; padding:14px 3px; border-bottom:1px solid var(--line); }
+    .task:last-child { border-bottom:0; }
+    .check { width:20px; height:20px; accent-color:var(--accent); flex:0 0 auto; }
+    .task-main { flex:1; min-width:0; }
+    .task-title { overflow-wrap:anywhere; font-weight:570; }
+    .task.done .task-title { text-decoration:line-through; color:var(--muted); }
+    .meta { display:flex; align-items:center; gap:8px; margin-top:4px; color:var(--muted); font-size:12px; }
+    .tag { border-radius:99px; padding:2px 8px; background:var(--accent-soft); color:var(--accent); }
+    .priority { font-size:11px; font-weight:650; }
+    .priority.High { color:var(--red); } .priority.Medium { color:#bd8625; } .priority.Low { color:var(--green); }
+    .actions { display:flex; gap:5px; }
+    .icon-btn { border:1px solid var(--line); background:transparent; color:var(--muted); border-radius:9px; padding:6px 9px; }
+    .icon-btn:hover { color:var(--text); background:var(--bg); }
+    .empty { text-align:center; color:var(--muted); padding:38px 12px; }
+    .empty strong { display:block; color:var(--text); margin-bottom:4px; }
+    footer { color:var(--muted); font-size:12px; text-align:center; margin:17px 0 0; }
+    @media (max-width:620px) {
+      .wrap { margin:28px auto; } .hero { padding:21px; } .hero h2 { font-size:21px; }
+      .add-form { grid-template-columns:1fr 1fr; } .add-form input { grid-column:1/-1; }
+      .add-form button { grid-column:1/-1; } .panel { padding:16px; }
+      .toolbar { align-items:flex-start; flex-direction:column; } .count { font-size:29px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">✦</div>
+        <div><h1>Daylight</h1><p class="sub">A little more focus, every day.</p></div>
+      </div>
+      <button class="theme" id="themeToggle" type="button" aria-label="Toggle color theme">☾ Dark mode</button>
+    </header>
+
+    <section class="hero" aria-label="Daily progress">
+      <div class="hero-top">
+        <div><div class="eyebrow">Your daily overview</div><h2>Make today count.</h2><p id="progressText">Add a task to get started.</p></div>
+        <div class="count"><span id="completedCount">0</span><span style="font-size:17px;opacity:.75"> / <span id="totalCount">0</span></span></div>
+      </div>
+      <div class="progress"><span id="progressBar"></span></div>
+    </section>
+
+    <section class="panel">
+      <form class="add-form" id="taskForm">
+        <input id="taskInput" type="text" maxlength="120" placeholder="What needs to get done?" aria-label="Task name" required>
+        <select id="categoryInput" aria-label="Task category">
+          <option>Personal</option><option>Work</option><option>Study</option>
+        </select>
+        <select id="priorityInput" aria-label="Task priority">
+          <option>Low</option><option selected>Medium</option><option>High</option>
+        </select>
+        <button class="primary" type="submit">＋ Add task</button>
+      </form>
+
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="Filter tasks">
+          <button class="filter active" data-filter="all" type="button">All</button>
+          <button class="filter" data-filter="active" type="button">Active</button>
+          <button class="filter" data-filter="completed" type="button">Completed</button>
+        </div>
+        <select class="small-select" id="priorityFilter" aria-label="Filter by priority">
+          <option value="all">All priorities</option><option>High</option><option>Medium</option><option>Low</option>
+        </select>
+      </div>
+
+      <ul class="tasks" id="taskList" aria-live="polite"></ul>
+      <div class="empty" id="emptyState"><strong>No tasks here yet</strong>Add a task above and take the first step.</div>
+    </section>
+    <footer>Your tasks are saved in this browser on this device.</footer>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "daylight-tasks-v1";
+    const THEME_KEY = "daylight-theme-v1";
+    const $ = (id) => document.getElementById(id);
+    let tasks = loadTasks();
+    let currentFilter = "all";
+
+    function loadTasks() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(saved) ? saved.filter(t => t && typeof t.id === "string" && typeof t.title === "string") : [];
+      } catch (error) {
+        console.warn("Could not read saved tasks:", error);
+        return [];
+      }
+    }
+    function saveTasks() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); }
+      catch (error) { alert("Your browser could not save tasks. Check available storage."); }
+    }
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
+    }
+    function render() {
+      const completed = tasks.filter(t => t.completed).length;
+      const total = tasks.length;
+      $("completedCount").textContent = completed;
+      $("totalCount").textContent = total;
+      $("progressText").textContent = total ? (completed === total ? "Everything is complete. Nicely done!" : `${total - completed} task${total - completed === 1 ? "" : "s"} left to go.`) : "Add a task to get started.";
+      $("progressBar").style.width = total ? `${completed / total * 100}%` : "0%";
+
+      const priority = $("priorityFilter").value;
+      const visible = tasks.filter(task => {
+        const filterMatch = currentFilter === "all" || (currentFilter === "active" && !task.completed) || (currentFilter === "completed" && task.completed);
+        return filterMatch && (priority === "all" || task.priority === priority);
+      });
+      $("taskList").innerHTML = visible.map(task => `
+        <li class="task ${task.completed ? "done" : ""}" data-id="${escapeHTML(task.id)}">
+          <input class="check" type="checkbox" aria-label="Mark ${escapeHTML(task.title)} complete" ${task.completed ? "checked" : ""}>
+          <div class="task-main">
+            <div class="task-title">${escapeHTML(task.title)}</div>
+            <div class="meta"><span class="tag">${escapeHTML(task.category)}</span><span class="priority ${escapeHTML(task.priority)}">${escapeHTML(task.priority)} priority</span></div>
+          </div>
+          <div class="actions">
+            <button class="icon-btn edit" type="button" aria-label="Edit task">Edit</button>
+            <button class="icon-btn delete" type="button" aria-label="Delete task">Delete</button>
+          </div>
+        </li>`).join("");
+      $("emptyState").hidden = visible.length !== 0;
+    }
+
+    $("taskForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const title = $("taskInput").value.trim();
+      if (!title) { $("taskInput").focus(); return; }
+      tasks.unshift({ id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()), title, category: $("categoryInput").value, priority: $("priorityInput").value, completed: false });
+      saveTasks(); $("taskInput").value = ""; render(); $("taskInput").focus();
+    });
+
+    $("taskList").addEventListener("change", event => {
+      if (!event.target.matches(".check")) return;
+      const item = event.target.closest(".task");
+      const task = tasks.find(t => t.id === item.dataset.id);
+      if (task) { task.completed = event.target.checked; saveTasks(); render(); }
+    });
+    $("taskList").addEventListener("click", event => {
+      const item = event.target.closest(".task");
+      if (!item) return;
+      const index = tasks.findIndex(t => t.id === item.dataset.id);
+      if (index < 0) return;
+      if (event.target.closest(".delete")) {
+        tasks.splice(index, 1); saveTasks(); render();
+      } else if (event.target.closest(".edit")) {
+        const updated = prompt("Edit task:", tasks[index].title);
+        if (updated === null) return;
+        if (!updated.trim()) { alert("A task name cannot be empty."); return; }
+        tasks[index].title = updated.trim().slice(0, 120); saveTasks(); render();
+      }
+    });
+    document.querySelectorAll("[data-filter]").forEach(button => button.addEventListener("click", () => {
+      currentFilter = button.dataset.filter;
+      document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b === button));
+      render();
+    }));
+    $("priorityFilter").addEventListener("change", render);
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      $("themeToggle").textContent = theme === "dark" ? "☀ Light mode" : "☾ Dark mode";
+      try { localStorage.setItem(THEME_KEY, theme); } catch (error) { /* Theme still works for this session. */ }
+    }
+    let initialTheme = "light";
+    try { initialTheme = localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light"; } catch (error) {}
+    applyTheme(initialTheme);
+    $("themeToggle").addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+    render();
+  </script>
+</body>
+</html>
